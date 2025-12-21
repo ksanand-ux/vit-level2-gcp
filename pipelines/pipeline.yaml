@@ -1,0 +1,232 @@
+# PIPELINE DEFINITION
+# Name: vit-level2-pipeline
+# Description: ViT pipeline (ingest->validate->train->report) with YOLO placeholder
+components:
+  comp-ingest-op:
+    executorLabel: exec-ingest-op
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-report-op:
+    executorLabel: exec-report-op
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-train-vit-op:
+    executorLabel: exec-train-vit-op
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-validate-op:
+    executorLabel: exec-validate-op
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-yolo-placeholder-op:
+    executorLabel: exec-yolo-placeholder-op
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+deploymentSpec:
+  executors:
+    exec-ingest-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - ingest_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.15.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef ingest_op() -> str:\n    return \"ingest: use scripts/ingest_data.py\
+          \ --config configs/ingest_data.yaml\"\n\n"
+        image: python:3.11
+    exec-report-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - report_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.15.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef report_op() -> str:\n    return \"report: use scripts/generate_run_report.py\"\
+          \n\n"
+        image: python:3.11
+    exec-train-vit-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train_vit_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.15.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train_vit_op() -> str:\n    return \"train_vit: use scripts/train_vit.py\
+          \ --config configs/train_vit.yaml\"\n\n"
+        image: python:3.11
+    exec-validate-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - validate_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.15.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef validate_op() -> str:\n    return \"validate: use scripts/validate_vit_data.py\
+          \ --config configs/validate_vit.yaml\"\n\n"
+        image: python:3.11
+    exec-yolo-placeholder-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - yolo_placeholder_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.15.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef yolo_placeholder_op() -> str:\n    return \"yolo: skipped (hook\
+          \ placeholder)\"\n\n"
+        image: python:3.11
+pipelineInfo:
+  description: ViT pipeline (ingest->validate->train->report) with YOLO placeholder
+  name: vit-level2-pipeline
+root:
+  dag:
+    tasks:
+      ingest-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-ingest-op
+        taskInfo:
+          name: ingest-op
+      report-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-report-op
+        dependentTasks:
+        - train-vit-op
+        taskInfo:
+          name: report-op
+      train-vit-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-train-vit-op
+        dependentTasks:
+        - validate-op
+        taskInfo:
+          name: train-vit-op
+      validate-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-validate-op
+        dependentTasks:
+        - ingest-op
+        taskInfo:
+          name: validate-op
+      yolo-placeholder-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-yolo-placeholder-op
+        dependentTasks:
+        - report-op
+        taskInfo:
+          name: yolo-placeholder-op
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.15.2
