@@ -25,3 +25,9 @@ __pycache__/
 
 # local lib folder (do not commit)
 lib/
+
+# allow shareable reports in docs/
+!docs/
+!docs/**
+!docs/reports/
+!docs/reports/**
