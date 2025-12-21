@@ -1,0 +1,24 @@
+experiment:
+  name: "vit_ci_fast"
+  seed: 42
+
+data:
+  train_dir: "data/validated/train"
+  val_dir: "data/validated/val"
+  num_classes: 3
+
+model:
+  name: "google/vit-base-patch16-224"
+
+training:
+  batch_size: 4
+  epochs: 1
+  learning_rate: 2e-5
+  num_workers: 0
+  device: "cpu"
+
+logging:
+  output_dir: "outputs/vit"
+  log_to_mlflow: false
+  mlflow_experiment: "ViT_Classifier_CI"
+  register_if_acc_ge: 0.60

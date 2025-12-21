@@ -1,0 +1,16 @@
+data:
+  raw_base_dir: "data/raw"
+  validated_base_dir: "data/validated"
+  failed_base_dir: "data/failed"
+
+policy:
+  allowed_ext: [".png", ".jpg", ".jpeg"]
+  triage_action: "copy"         # keep raw immutable
+  on_conflict: "overwrite"      # avoids partial stale validated runs
+  fail_on_any_invalid: true
+  min_images_per_class:
+    train: 5
+    val: 2
+
+logs:
+  validation_dir: "logs/validation"

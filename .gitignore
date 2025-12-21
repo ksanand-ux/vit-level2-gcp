@@ -1,0 +1,24 @@
+# virtualenv
+vit-env/
+
+# datasets and generated artifacts
+vit-data/
+cifar-data/
+data/
+logs/
+outputs/
+reports/
+models/
+
+# python build/cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,58 @@
+name: vit-ci
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  vit_pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Prepare tiny dataset (creates vit-data/)
+        run: |
+          python scripts/prepare_tiny_vit_dataset.py
+
+      - name: Ingest -> Validate -> Train (CI)
+        run: |
+          python scripts/ingest_data.py --config configs/ingest_data.yaml
+          python scripts/validate_vit_data.py --config configs/validate_vit.yaml
+          python scripts/train_vit.py --config configs/train_vit.yaml
+
+      - name: Gate on accuracy (fail CI if below threshold)
+        run: |
+          python - <<'PY'
+          import json
+          m = json.load(open("outputs/vit/metrics.json"))
+          acc = float(m.get("accuracy", 0.0))
+          thr = 0.60
+          print("accuracy =", acc, "| threshold =", thr)
+          if acc < thr:
+            raise SystemExit(f"FAIL: accuracy {acc} < {thr}")
+          print("PASS")
+          PY
+
+      - name: Upload training artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vit-artifacts
+          path: |
+            outputs/vit/metrics.json
+            outputs/vit/confusion_matrix.png
+            models/vit_model.pt

@@ -1,0 +1,24 @@
+experiment:
+  name: vit_baseline_v1
+  seed: 42
+
+data:
+  train_dir: "data/validated/train"
+  val_dir: "data/validated/val"
+  num_classes: 3
+
+model:
+  name: "google/vit-base-patch16-224"
+
+training:
+  batch_size: 8
+  epochs: 3
+  learning_rate: 2e-5
+  num_workers: 2
+  device: "auto"   # "auto" = choose CUDA if available, else CPU
+
+logging:
+  output_dir: "outputs/vit"
+  log_to_mlflow: false
+  mlflow_experiment: "ViT_Classifier_Config"
+  register_if_acc_ge: 0.80

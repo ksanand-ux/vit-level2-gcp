@@ -1,0 +1,26 @@
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+models:
+  vit:
+    enabled: true
+    weights_path: "models/vit_model.pt"
+    class_names: ["airplane", "cat", "dog"]
+    device: "auto"
+
+  yolo:
+    enabled: false
+    weights_path: "models/yolov8_best.pt"
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+
+logging:
+  predictions_dir: "logs/predictions"
+  predictions_file: "predictions.jsonl"
+
+security:
+  allowed_ext: [".png", ".jpg", ".jpeg"]
+  max_file_bytes: 5000000
+  uploader_id_header: "X-UPLOADER-ID"
+  uploader_id_allowlist: ["manual_local"]

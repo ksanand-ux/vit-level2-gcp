@@ -1,0 +1,19 @@
+run:
+    dataset_version: "v1"
+    uploader_id: "manual_local"
+
+data:
+    source_base_dir: "vit-data"
+    target_raw_base_dir: "data/raw"
+
+policy:
+    allowed_ext: [".png", ".jpg", ".jpeg"]
+    action: "copy"
+    on_conflict: "overwrite"
+    compute_sha256: true
+    fail_if_no_files: true
+
+logs:
+    governance_dir: "logs/governance"
+    ingest_log_file: "ingest_log.jsonl"
+    ingest_summary_file: "ingest_summary.json"
