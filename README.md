@@ -177,9 +177,11 @@ Model card:
 docs/model_card_vit.md
 
 
-If you paste this into `README.md`, then run:
+## 10) Artifacts
 
-```bash
-git add README.md
-git commit -m "Docs: complete README with monitoring + orchestration pointers"
-git push origin main
+-  **Latest Run Report (PNG):** `docs/reports/run_report.png`
+-  **Latest Run Report (Markdown):** `docs/reports/run_report.md`
+-  **Model Card:** `docs/model_card_vit.md`
+-  **Airflow DAG (pipeline representation):** `orchestration/airflow/dags/vit_pipeline_dag.py`
+-  **Kubeflow Pipeline YAML (compiled artifact):** `pipelines/pipeline.yaml`
+-  **Kubeflow Pipeline Source:** `pipelines/kfp_pipeline.py`
