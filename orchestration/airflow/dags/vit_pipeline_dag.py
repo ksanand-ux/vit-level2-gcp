@@ -3,6 +3,9 @@ from datetime import datetime
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 
+REPO = "/home/helloksanand86/projects/vit-level2-gcp"
+VENV_PY = "/opt/airflow/venvs/vitpipe/bin/python"
+EXPORT_PYTHONPATH = f'export PYTHONPATH="{REPO}/src:$PYTHONPATH"'
 
 with DAG(
     dag_id="vit_pipeline_retrain_v1",
@@ -15,36 +18,32 @@ with DAG(
     ingest = BashOperator(
         task_id="ingest_data",
         bash_command=(
-            "cd /home/helloksanand86/projects/vit-level2-gcp && "
-            "source vit-env/bin/activate && "
-            "python scripts/ingest_data.py --config configs/ingest_data.yaml"
+            f'cd {REPO} && {EXPORT_PYTHONPATH} && '
+            f'{VENV_PY} scripts/ingest_data.py --config configs/ingest_data.yaml'
         ),
     )
 
     validate = BashOperator(
         task_id="validate_vit_data",
         bash_command=(
-            "cd /home/helloksanand86/projects/vit-level2-gcp && "
-            "source vit-env/bin/activate && "
-            "python scripts/validate_vit_data.py --config configs/validate_vit.yaml"
+            f'cd {REPO} && {EXPORT_PYTHONPATH} && '
+            f'{VENV_PY} scripts/validate_vit_data.py --config configs/validate_vit.yaml'
         ),
     )
 
     train_vit = BashOperator(
         task_id="train_vit",
         bash_command=(
-            "cd /home/helloksanand86/projects/vit-level2-gcp && "
-            "source vit-env/bin/activate && "
-            "python scripts/train_vit.py --config configs/train_vit.yaml"
+            f'cd {REPO} && {EXPORT_PYTHONPATH} && '
+            f'{VENV_PY} scripts/train_vit.py --config configs/train_vit.yaml'
         ),
     )
 
-    generate_report = BashOperator(
+    report = BashOperator(
         task_id="generate_run_report",
         bash_command=(
-            "cd /home/helloksanand86/projects/vit-level2-gcp && "
-            "source vit-env/bin/activate && "
-            "python scripts/generate_run_report.py"
+            f'cd {REPO} && {EXPORT_PYTHONPATH} && '
+            f'{VENV_PY} scripts/generate_run_report.py'
         ),
     )
 
@@ -53,4 +52,4 @@ with DAG(
         bash_command='echo "YOLO skipped for now (hooks exist in config/log schema)."',
     )
 
-    ingest >> validate >> train_vit >> generate_report >> yolo_placeholder
+    ingest >> validate >> train_vit >> report >> yolo_placeholder

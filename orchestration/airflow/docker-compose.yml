@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  airflow:
+    image: apache/airflow:2.8.4-python3.10
+    container_name: airflow-standalone
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__WEBSERVER__EXPOSE_CONFIG=True
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - /home/helloksanand86/projects/vit-level2-gcp:/home/helloksanand86/projects/vit-level2-gcp
+    ports:
+      - "8080:8080"
+    command: standalone
