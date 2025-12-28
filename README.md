@@ -1,4 +1,4 @@
-# ViT Level 2++ (GCP VM) — ViT-only (YOLO hooks kept)
+# ViT Level 2++ (GCP VM)
 
 This repo implements a config-driven MLOps pipeline for a ViT image classifier:
 - Ingest -> Validate/Triage -> Train -> Serve (FastAPI) -> Monitor (Prometheus + Grafana) -> Report
